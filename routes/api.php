@@ -6,8 +6,10 @@ use App\Config\Config;
 use App\Controller\PedidoController;
 use App\Controller\ProdutoController;
 use App\Database\Connection;
+use App\Database\Transacao;
 use App\Http\Request;
 use App\Http\Response;
+use App\Repository\PedidoRepository;
 use App\Repository\ProdutoRepository;
 use App\Service\PedidoService;
 use App\Service\ProdutoService;
@@ -21,11 +23,17 @@ $produtoController = static fn (): ProdutoController => new ProdutoController(
     )
 );
 
-$pedidoController = static fn (): PedidoController => new PedidoController(
-    new PedidoService(
-        new ProdutoRepository(Connection::get())
-    )
-);
+$pedidoController = static function (): PedidoController {
+    $pdo = Connection::get();
+
+    return new PedidoController(
+        new PedidoService(
+            new ProdutoRepository($pdo),
+            new PedidoRepository($pdo),
+            new Transacao($pdo)
+        )
+    );
+};
 
 // --- Rotas ---
 $router->get('/api/health', static fn (Request $req, array $params): Response => Response::json([
@@ -42,3 +50,9 @@ $router->get('/api/produtos/{id}', static fn (Request $req, array $params): Resp
 
 $router->post('/api/pedidos/calcular', static fn (Request $req, array $params): Response
     => $pedidoController()->calcular($req, $params));
+
+$router->post('/api/pedidos', static fn (Request $req, array $params): Response
+    => $pedidoController()->criar($req, $params));
+
+$router->get('/api/pedidos/{codigo}', static fn (Request $req, array $params): Response
+    => $pedidoController()->mostrar($req, $params));

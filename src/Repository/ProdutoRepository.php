@@ -45,11 +45,12 @@ final class ProdutoRepository
         return $linha === false ? null : $this->hidratar($linha);
     }
         
-    /**
+        /**
      * @param list<int> $ids
+     * @param bool $bloquear true = SELECT ... FOR UPDATE (só use dentro de uma transação)
      * @return array<int,Produto> indexado pelo id do produto
      */
-    public function buscarPorIds(array $ids): array
+    public function buscarPorIds(array $ids, bool $bloquear = false): array
     {
         if ($ids === []) {
             return [];
@@ -57,9 +58,14 @@ final class ProdutoRepository
 
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
 
-        $stmt = $this->pdo->prepare(
-            'SELECT ' . self::COLUNAS . ' FROM produtos WHERE id IN (' . $placeholders . ')'
-        );
+        // ORDER BY id: travar sempre na mesma ordem evita deadlock entre pedidos concorrentes.
+        $sql = 'SELECT ' . self::COLUNAS . ' FROM produtos WHERE id IN (' . $placeholders . ') ORDER BY id';
+
+        if ($bloquear) {
+            $sql .= ' FOR UPDATE';
+        }
+
+        $stmt = $this->pdo->prepare($sql);
         $stmt->execute(array_values($ids));
 
         $mapa = [];
@@ -69,6 +75,18 @@ final class ProdutoRepository
         }
 
         return $mapa;
+    }
+
+        /** Baixa o estoque de forma atômica. Retorna false se não havia estoque suficiente. */
+    public function baixarEstoque(int $id, int $quantidade): bool
+    {
+        // Atenção: com prepares nativos, cada placeholder nomeado só pode aparecer UMA vez.
+        $stmt = $this->pdo->prepare(
+            'UPDATE produtos SET estoque = estoque - :qtd WHERE id = :id AND estoque >= :qtd_minima'
+        );
+        $stmt->execute(['qtd' => $quantidade, 'id' => $id, 'qtd_minima' => $quantidade]);
+
+        return $stmt->rowCount() === 1;
     }
 
     /** @param array<string,mixed> $linha */
