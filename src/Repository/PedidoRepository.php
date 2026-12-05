@@ -101,4 +101,41 @@ final class PedidoRepository
             $itens,
         );
     }
+
+        public function buscarCobravelPorCodigo(string $codigo): ?\App\Domain\PedidoCobravel
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, codigo_publico, status, total_centavos, cliente_nome, cliente_email,
+                    cliente_cpf_cnpj, cliente_telefone, asaas_customer_id
+               FROM pedidos
+              WHERE codigo_publico = :codigo'
+        );
+        $stmt->execute(['codigo' => $codigo]);
+
+        $linha = $stmt->fetch();
+
+        if ($linha === false) {
+            return null;
+        }
+
+        return new \App\Domain\PedidoCobravel(
+            (int) $linha['id'],
+            (string) $linha['codigo_publico'],
+            (string) $linha['status'],
+            Money::deCentavos((int) $linha['total_centavos']),
+            new \App\Domain\Pagador(
+                (string) $linha['cliente_nome'],
+                (string) $linha['cliente_email'],
+                (string) $linha['cliente_cpf_cnpj'],
+                $linha['cliente_telefone'] !== null ? (string) $linha['cliente_telefone'] : null,
+            ),
+            $linha['asaas_customer_id'] !== null ? (string) $linha['asaas_customer_id'] : null,
+        );
+    }
+
+    public function salvarClienteAsaas(int $pedidoId, string $customerId): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE pedidos SET asaas_customer_id = :cliente WHERE id = :id');
+        $stmt->execute(['cliente' => $customerId, 'id' => $pedidoId]);
+    }
 }

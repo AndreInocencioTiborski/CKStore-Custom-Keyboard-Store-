@@ -94,6 +94,7 @@ CREATE TABLE pagamentos (
     vencimento          DATE NULL,
     fatura_url          VARCHAR(500) NULL,        -- página de pagamento hospedada pelo Asaas
     boleto_url          VARCHAR(500) NULL,
+        boleto_linha_digitavel VARCHAR(60) NULL,  -- linha digitável do boleto
     pix_payload         TEXT NULL,                -- "copia e cola"
     pix_qrcode_base64   MEDIUMTEXT NULL,
     pix_expira_em       DATETIME NULL,

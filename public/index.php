@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Config\Config;
+use App\Domain\ConflitoException;
 use App\Domain\NotFoundException;
+use App\Domain\PagamentoIndisponivelException;
 use App\Domain\ValidationException;
 use App\Http\HttpException;
 use App\Http\Request;
@@ -45,6 +47,10 @@ try {
     );
 } catch (NotFoundException $e) {
     $response = Response::json(['erro' => ['mensagem' => $e->getMessage()]], 404);
+} catch (ConflitoException $e) {
+    $response = Response::json(['erro' => ['mensagem' => $e->getMessage()]], 409);
+} catch (PagamentoIndisponivelException $e) {
+    $response = Response::json(['erro' => ['mensagem' => $e->getMessage()]], 502);
 } catch (Throwable $e) {
     // Detalhes técnicos só no log; o cliente recebe uma mensagem genérica.
     error_log(sprintf('[api] %s: %s em %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
