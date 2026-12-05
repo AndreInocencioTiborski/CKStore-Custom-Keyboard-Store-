@@ -30,6 +30,12 @@ final class Response
         return new self($body, $status, $headers + $defaults);
     }
 
+        /** Redirecionamento para um destino fixo definido pelo próprio código (nunca por entrada do usuário). */
+    public static function redirect(string $destino, int $status = 302): self
+    {
+        return new self('', $status, ['Location' => $destino]);
+    }
+
     public function send(): void
     {
         http_response_code($this->status);

@@ -81,3 +81,7 @@ $router->post('/api/pedidos/{codigo}/pagamento', static fn (Request $req, array 
 
 $router->get('/api/pedidos/{codigo}/pagamento', static fn (Request $req, array $params): Response
     => $pagamentoController()->mostrar($req, $params));
+
+
+// Página inicial: leva para a vitrine
+$router->get('/', static fn (Request $req, array $params): Response => Response::redirect('/loja.html'));
