@@ -70,4 +70,19 @@ final class Money
             'formatado' => $this->formatar(),
         ];
     }
+
+        /** Converte reais devolvidos pela API (ex.: 899.9) para centavos, arredondando. */
+    public static function deReais(int|float|string $reais): self
+    {
+        return self::deCentavos((int) round(((float) $reais) * 100));
+    }
+
+    /**
+     * Número em reais (ex.: 899.9) apenas para montar o JSON enviado ao Asaas.
+     * É o único ponto em que o valor vira float; internamente tudo segue em centavos.
+     */
+    public function emReais(): float
+    {
+        return round($this->centavos / 100, 2);
+    }
 }
