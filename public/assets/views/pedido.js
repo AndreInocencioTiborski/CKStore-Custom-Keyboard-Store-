@@ -187,6 +187,13 @@ function secaoPagamento(pedido, pagamento, ctx) {
       el('a', { class: 'btn', href: '#/' }, 'Voltar à vitrine'));
   }
 
+    // Pagamento confirmado, mas ainda aguardando compensação (ex.: Pix/boleto em CONFIRMED).
+  if (pagamento !== null && pagamento.status === 'CONFIRMED') {
+    return caixa(
+      el('h2', {}, 'Pagamento confirmado'),
+      el('p', {}, 'Recebemos a confirmação do seu pagamento e estamos aguardando a compensação. Esta página será atualizada automaticamente.'));
+  }
+
   // Pedido pendente sem cobrança ativa: oferece (re)tentar.
   if (pagamento === null || pagamento.status !== 'PENDING') {
     return caixa(

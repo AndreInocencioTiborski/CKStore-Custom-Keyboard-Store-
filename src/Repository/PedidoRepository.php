@@ -138,4 +138,52 @@ final class PedidoRepository
         $stmt = $this->pdo->prepare('UPDATE pedidos SET asaas_customer_id = :cliente WHERE id = :id');
         $stmt->execute(['cliente' => $customerId, 'id' => $pedidoId]);
     }
+
+        /**
+     * Trava a linha do pedido até o fim da transação (use dentro de Transacao).
+     *
+     * @return array{id:int, codigo:string, status:string}|null
+     */
+    public function buscarParaAtualizar(int $pedidoId): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, codigo_publico, status FROM pedidos WHERE id = :id FOR UPDATE'
+        );
+        $stmt->execute(['id' => $pedidoId]);
+
+        $linha = $stmt->fetch();
+
+        return $linha === false ? null : [
+            'id'     => (int) $linha['id'],
+            'codigo' => (string) $linha['codigo_publico'],
+            'status' => (string) $linha['status'],
+        ];
+    }
+
+    /** Muda o status SOMENTE se ainda estiver em $de. Retorna true se esta chamada fez a mudança. */
+    public function alterarStatus(int $pedidoId, string $de, string $para): bool
+    {
+        $stmt = $this->pdo->prepare('UPDATE pedidos SET status = :para WHERE id = :id AND status = :de');
+        $stmt->execute(['para' => $para, 'id' => $pedidoId, 'de' => $de]);
+
+        return $stmt->rowCount() === 1;
+    }
+
+    /**
+     * Itens do pedido, ordenados por produto (ordem estável evita deadlock ao devolver estoque).
+     *
+     * @return list<array{produto_id:int, quantidade:int}>
+     */
+    public function itensDoPedido(int $pedidoId): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT produto_id, quantidade FROM itens_pedido WHERE pedido_id = :id ORDER BY produto_id'
+        );
+        $stmt->execute(['id' => $pedidoId]);
+
+        return array_map(static fn (array $l): array => [
+            'produto_id' => (int) $l['produto_id'],
+            'quantidade' => (int) $l['quantidade'],
+        ], $stmt->fetchAll());
+    }
 }

@@ -89,6 +89,12 @@ final class ProdutoRepository
         return $stmt->rowCount() === 1;
     }
 
+        public function devolverEstoque(int $id, int $quantidade): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE produtos SET estoque = estoque + :qtd WHERE id = :id');
+        $stmt->execute(['qtd' => $quantidade, 'id' => $id]);
+    }
+
     /** @param array<string,mixed> $linha */
     private function hidratar(array $linha): Produto
     {

@@ -71,12 +71,12 @@ final class PagamentoRepository
         return $this->primeiro($stmt->fetch());
     }
 
-    /** Cobrança ainda aguardando pagamento (status PENDING) do pedido, se houver. */
+    /** Cobrança em andamento (aguardando ou já confirmada, ainda não recebida) do pedido, se houver. */
     public function buscarPendenteDoPedido(int $pedidoId): ?Pagamento
     {
         $stmt = $this->pdo->prepare(
             "SELECT " . self::COLUNAS . " FROM pagamentos
-              WHERE pedido_id = :pedido AND status = 'PENDING'
+              WHERE pedido_id = :pedido AND status IN ('PENDING', 'CONFIRMED')
               ORDER BY id DESC LIMIT 1"
         );
         $stmt->execute(['pedido' => $pedidoId]);
@@ -139,5 +139,26 @@ final class PagamentoRepository
         } catch (\Exception) {
             return null;
         }
+    }
+
+        public function buscarPorAsaasId(string $asaasPaymentId, bool $bloquear = false): ?Pagamento
+    {
+        $sql = 'SELECT ' . self::COLUNAS . ' FROM pagamentos WHERE asaas_payment_id = :id'
+            . ($bloquear ? ' FOR UPDATE' : '');
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id' => $asaasPaymentId]);
+
+        return $this->primeiro($stmt->fetch());
+    }
+
+    public function atualizarStatus(int $id, string $status, bool $pago): void
+    {
+        $sql = 'UPDATE pagamentos SET status = :status'
+            . ($pago ? ', pago_em = COALESCE(pago_em, NOW())' : '')
+            . ' WHERE id = :id';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['status' => $status, 'id' => $id]);
     }
 }
