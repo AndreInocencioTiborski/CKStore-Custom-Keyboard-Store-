@@ -6,3 +6,5 @@
 
 /storage/logs/*
 !/storage/logs/.gitkeep
+
+/backup_*.sql

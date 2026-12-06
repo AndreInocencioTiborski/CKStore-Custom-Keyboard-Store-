@@ -45,8 +45,16 @@ async function requisitar(metodo, caminho, corpo) {
   return json?.dados ?? json;
 }
 
+const pedidoUrl = (codigo) => `/api/pedidos/${encodeURIComponent(codigo)}`;
+
 export const api = {
   produtos: (categoria) =>
     requisitar('GET', '/api/produtos' + (categoria ? '?categoria=' + encodeURIComponent(categoria) : '')),
   calcular: (itens) => requisitar('POST', '/api/pedidos/calcular', { itens }),
+
+  criarPedido: (cliente, itens) => requisitar('POST', '/api/pedidos', { cliente, itens }),
+  pedido: (codigo) => requisitar('GET', pedidoUrl(codigo)),
+  pagamento: (codigo) => requisitar('GET', pedidoUrl(codigo) + '/pagamento'),
+  criarPagamento: (codigo, forma) =>
+    requisitar('POST', pedidoUrl(codigo) + '/pagamento', { forma_pagamento: forma }),
 };

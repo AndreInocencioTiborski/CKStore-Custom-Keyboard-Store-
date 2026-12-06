@@ -281,3 +281,44 @@ h1 {
 .total {
     font-size: 1.3rem;
 }
+
+/* ---------- Checkout ---------- */
+.form { display: grid; gap: 1rem; background: var(--superficie); border: 1px solid var(--borda);
+  border-radius: 12px; padding: 1.25rem; }
+.form h2 { margin: 0; font-size: 1.15rem; }
+.campo { display: grid; gap: .3rem; }
+.campo label { font-weight: 600; font-size: .92rem; }
+.campo input { padding: .6rem .7rem; border: 1px solid var(--borda); border-radius: 8px;
+  background: var(--fundo); color: var(--texto); font: inherit; }
+.campo input:focus-visible, .codigo:focus-visible { outline: 2px solid var(--primaria); outline-offset: 1px; }
+.erro-campo { color: var(--erro); font-size: .85rem; min-height: 1.1em; }
+.formas { border: 1px solid var(--borda); border-radius: 10px; padding: .75rem 1rem 1rem; display: grid; gap: .6rem; }
+.formas legend { font-weight: 600; padding: 0 .4rem; }
+.forma { display: flex; gap: .7rem; align-items: flex-start; padding: .6rem .7rem; border: 1px solid var(--borda);
+  border-radius: 8px; cursor: pointer; }
+.forma:has(input:checked) { border-color: var(--primaria); }
+.forma span { display: grid; gap: .1rem; }
+.forma small { color: var(--suave); }
+
+/* ---------- Resumo e pedido ---------- */
+.lista-resumo { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.lista-resumo li { display: flex; justify-content: space-between; gap: .75rem; font-size: .92rem; }
+.cabecalho-pedido { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.cabecalho-pedido h1 { margin: 0; }
+.status { padding: .2rem .8rem; border-radius: 999px; font-size: .85rem; font-weight: 700;
+  border: 1px solid currentColor; }
+.status.pendente { color: var(--aviso); }
+.status.pago { color: var(--ok); }
+.status.cancelado { color: var(--erro); }
+
+.caixa { background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px;
+  padding: 1.25rem; display: grid; gap: 1rem; justify-items: start; }
+.caixa h2 { margin: 0; font-size: 1.2rem; }
+.caixa p { margin: 0; }
+.qr { background: #fff; padding: 8px; border-radius: 10px; border: 1px solid var(--borda); }
+.bloco-codigo { display: grid; gap: .4rem; width: 100%; }
+.bloco-codigo label { font-weight: 600; font-size: .9rem; }
+.codigo { width: 100%; resize: vertical; padding: .6rem; border: 1px solid var(--borda); border-radius: 8px;
+  background: var(--fundo); color: var(--texto); font-family: ui-monospace, Consolas, monospace; font-size: .8rem;
+  word-break: break-all; }
+.bloco-codigo .btn { justify-self: start; }
