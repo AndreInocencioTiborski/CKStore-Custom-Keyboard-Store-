@@ -30,6 +30,7 @@ final class PagamentoService
         private readonly PagamentoRepository $pagamentos,
         private readonly PaymentGateway $gateway,
         private readonly TravaNomeada $trava,
+        private readonly SincronizacaoService $sincronizacao,
     ) {
     }
 
@@ -68,6 +69,10 @@ final class PagamentoService
         $pedido    = $this->localizarPedido($codigoPedido);
         $pagamento = $this->pagamentos->buscarUltimoDoPedido($pedido->id)
             ?? throw new NotFoundException('Este pedido ainda não possui pagamento.');
+
+        // Rede de segurança: confere no Asaas sem depender do webhook (no máximo 1 vez a cada 15 s).
+        $this->sincronizacao->sincronizar($pagamento);
+        $pagamento = $this->pagamentos->buscarPorId($pagamento->id) ?? $pagamento;
 
         return $this->completarInstrucoes($pagamento);
     }

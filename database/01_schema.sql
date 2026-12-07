@@ -101,6 +101,7 @@ CREATE TABLE pagamentos (
     cartao_bandeira     VARCHAR(20) NULL,         -- apenas bandeira e 4 últimos dígitos
     cartao_ultimos4     CHAR(4) NULL,             -- NUNCA número completo nem CVV
     pago_em             DATETIME NULL,
+        ultima_consulta_em  DATETIME NULL,        -- controle de frequência das consultas ao Asaas
     criado_em           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),

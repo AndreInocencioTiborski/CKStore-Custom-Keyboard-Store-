@@ -101,6 +101,23 @@ final class AsaasGateway implements PaymentGateway
         return $this->estrategia($forma)->obter($this->client, $paymentId);
     }
 
+        public function consultarStatus(string $paymentId): string
+    {
+        $resposta = $this->client->get('/payments/' . rawurlencode($paymentId));
+
+        if (($resposta['deleted'] ?? false) === true) {
+            return 'DELETED';
+        }
+
+        $status = $resposta['status'] ?? null;
+
+        if (!is_string($status) || !preg_match('/^[A-Z_]{1,40}$/', $status)) {
+            throw new AsaasException('Resposta inesperada ao consultar a cobrança.');
+        }
+
+        return $status;
+    }
+
     private function estrategia(FormaPagamento $forma): InstrucoesStrategy
     {
         return match ($forma) {

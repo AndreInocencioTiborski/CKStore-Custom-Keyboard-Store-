@@ -26,4 +26,7 @@ interface PaymentGateway
     ): CobrancaGerada;
 
     public function obterInstrucoes(string $paymentId, FormaPagamento $forma): InstrucoesPagamento;
+
+        /** Status atual da cobrança no provedor (ex.: PENDING, RECEIVED). Cobrança removida retorna DELETED. */
+    public function consultarStatus(string $paymentId): string;
 }

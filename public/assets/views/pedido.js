@@ -11,7 +11,7 @@ const STATUS = {
 };
 
 const BASE64 = /^[A-Za-z0-9+/=]+$/;
-const INTERVALO_STATUS_MS = 10000;
+const INTERVALO_STATUS_MS = 15000;
 
 /** Só aceita links https. Qualquer outra coisa (javascript:, data:, http:) é descartada. */
 function urlSegura(valor) {
@@ -232,18 +232,18 @@ function resumoPedido(pedido, ctx) {
 export async function visaoPedido(ctx) {
   const [codigo] = ctx.args;
 
-  const [pedido, pagamento] = await Promise.all([
-    api.pedido(codigo),
-    api.pagamento(codigo).catch((e) => {
-      if (e instanceof ApiError && e.status === 404) return null; // pedido ainda sem cobrança
-      throw e;
-    }),
-  ]);
+  // Primeiro o pagamento: essa chamada confere o Asaas e atualiza o pedido, que lemos em seguida.
+  const pagamento = await api.pagamento(codigo).catch((e) => {
+    if (e instanceof ApiError && e.status === 404) return null; // pedido ainda sem cobrança
+    throw e;
+  });
+  const pedido = await api.pedido(codigo);
 
   // Enquanto aguarda pagamento, confere o status de tempos em tempos.
   if (pedido.status === 'PENDENTE') {
     const timer = setInterval(async () => {
       try {
+        await api.pagamento(codigo).catch(() => null); // dispara a conferência no Asaas (limitada no servidor)
         const atual = await api.pedido(codigo);
 
         if (atual.status !== 'PENDENTE') ctx.recarregar();

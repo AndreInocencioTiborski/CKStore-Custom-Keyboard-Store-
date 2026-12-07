@@ -23,6 +23,7 @@ use App\Service\PagamentoService;
 use App\Service\PedidoService;
 use App\Service\ProdutoService;
 use App\Service\WebhookService;
+use App\Service\SincronizacaoService;
 
 /** @var \App\Http\Router $router (vem do public/index.php) */
 
@@ -46,14 +47,23 @@ $pedidoController = static function (): PedidoController {
 };
 
 $pagamentoController = static function (): PagamentoController {
-    $pdo = Connection::get();
+    $pdo        = Connection::get();
+    $pedidos    = new PedidoRepository($pdo);
+    $pagamentos = new PagamentoRepository($pdo);
+    $gateway    = new AsaasGateway(AsaasClient::fromConfig());
 
     return new PagamentoController(
         new PagamentoService(
-            new PedidoRepository($pdo),
-            new PagamentoRepository($pdo),
-            new AsaasGateway(AsaasClient::fromConfig()),
-            new TravaNomeada($pdo)
+            $pedidos,
+            $pagamentos,
+            $gateway,
+            new TravaNomeada($pdo),
+            new SincronizacaoService(
+                $pagamentos,
+                $gateway,
+                new EventoPagamentoRepository($pdo),
+                new ConciliacaoService($pedidos, $pagamentos, new ProdutoRepository($pdo), new Transacao($pdo))
+            )
         )
     );
 };

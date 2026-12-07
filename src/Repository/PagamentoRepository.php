@@ -161,4 +161,22 @@ final class PagamentoRepository
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['status' => $status, 'id' => $id]);
     }
+
+        /**
+     * Tenta "reservar" o direito de consultar o provedor. Retorna true para UMA só requisição
+     * por intervalo; as demais recebem false e usam o último estado conhecido.
+     */
+    public function reservarConsulta(int $id, int $intervaloSegundos): bool
+    {
+        $sql = sprintf(
+            'UPDATE pagamentos SET ultima_consulta_em = NOW()
+              WHERE id = :id AND (ultima_consulta_em IS NULL OR ultima_consulta_em < (NOW() - INTERVAL %d SECOND))',
+            $intervaloSegundos // inteiro tipado: sem risco de injeção
+        );
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->rowCount() === 1;
+    }
 }
