@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy"
+  <meta http-equiv="Content-Security-Policy"
         content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <title>CKStore | Teclados mecânicos e switches</title>
@@ -11,17 +11,46 @@
 </head>
 <body>
   <header class="topo">
-    <a class="marca" href="#/">CK<span>Store</span></a>
-    <nav>
-      <a href="#/">Produtos</a>
-      <a href="#/carrinho">Carrinho <span id="badge-carrinho" class="badge" hidden>0</span></a>
+    <div class="topo-interno">
+      <a class="marca" href="#/" aria-label="CKStore, página inicial">CK<span>Store</span></a>
+
+      <form class="busca" id="form-busca" role="search">
+        <input id="campo-busca" type="search" placeholder="Busque por teclados, switches, keycaps…"
+               aria-label="Buscar produtos" maxlength="60" autocomplete="off">
+        <button type="submit" aria-label="Buscar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+          </svg>
+        </button>
+      </form>
+
+      <a class="carrinho-link" id="link-carrinho" href="#/carrinho" aria-label="Carrinho">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6"/>
+          <circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/>
+        </svg>
+        <span id="badge-carrinho" class="badge" hidden>0</span>
+      </a>
+    </div>
+
+    <nav class="departamentos" aria-label="Categorias">
+      <div class="departamentos-interno">
+        <a href="#/" data-categoria="">Todos</a>
+        <a href="#/?categoria=teclado" data-categoria="teclado">Teclados</a>
+        <a href="#/?categoria=switch" data-categoria="switch">Switches</a>
+        <a href="#/?categoria=kit" data-categoria="kit">Kits</a>
+        <a href="#/?categoria=keycap" data-categoria="keycap">Keycaps</a>
+        <a href="#/?categoria=acessorio" data-categoria="acessorio">Acessórios</a>
+      </div>
     </nav>
   </header>
 
   <main id="app" class="conteudo" aria-live="polite"></main>
 
   <footer class="rodape">
-    Projeto acadêmico em ambiente de testes (Asaas Sandbox). Nenhuma cobrança é real.
+    CKStore é um projeto acadêmico em ambiente de testes (Asaas Sandbox). Nenhuma cobrança é real.
   </footer>
 
   <script type="module" src="/assets/app.js"></script>
