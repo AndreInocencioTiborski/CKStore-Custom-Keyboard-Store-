@@ -7,7 +7,6 @@ namespace App\Database;
 use App\Config\Config;
 use PDO;
 use PDOException;
-use RuntimeException;
 
 final class Connection
 {
@@ -31,11 +30,13 @@ final class Connection
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
+                PDO::ATTR_TIMEOUT            => 5,
             ]);
         } catch (PDOException $e) {
-            // Não repassa a exceção original (pode conter detalhes de conexão).
+            // O detalhe fica só no log; a exceção repassada não carrega dados de conexão.
             error_log('[db] Falha de conexão: ' . $e->getMessage());
-            throw new RuntimeException('Não foi possível conectar ao banco de dados.');
+
+            throw new BancoIndisponivelException('Banco de dados indisponível.');
         }
 
         return self::$pdo;

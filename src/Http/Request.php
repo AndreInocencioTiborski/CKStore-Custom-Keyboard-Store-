@@ -6,6 +6,7 @@ namespace App\Http;
 
 final class Request
 {
+        private const LIMITE_CORPO = 65536; // 64 KB: mais que suficiente para pedidos e webhooks
     /**
      * @param array<string,mixed>  $query
      * @param array<string,string> $headers chaves em minúsculas
@@ -39,7 +40,7 @@ final class Request
             $path,
             $_GET,
             $headers,
-            (string) file_get_contents('php://input'),
+                        (string) file_get_contents('php://input', false, null, 0, self::LIMITE_CORPO + 1),
         );
     }
 
@@ -56,6 +57,10 @@ final class Request
     /** @return array<string,mixed> */
     public function json(): array
     {
+        if (strlen($this->rawBody) > self::LIMITE_CORPO) {
+            throw new HttpException(413, 'Corpo da requisição grande demais.');
+        }
+        
         if (trim($this->rawBody) === '') {
             throw new HttpException(400, 'Corpo da requisição vazio. Envie um JSON.');
         }

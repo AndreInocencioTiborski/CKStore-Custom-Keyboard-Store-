@@ -25,6 +25,9 @@ final class Response
         $defaults = [
             'Content-Type'           => 'application/json; charset=utf-8',
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control'          => 'no-store', // pedidos e pagamentos não podem ficar em cache
+            'Referrer-Policy'        => 'no-referrer',
+            'X-Frame-Options'        => 'DENY',
         ];
 
         return new self($body, $status, $headers + $defaults);
